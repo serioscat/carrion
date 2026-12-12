@@ -1,5 +1,5 @@
 use abi_stable::std_types::ROption;
-use carrion_api::types::window::Label as CarrionLabel;
+use carrion_api::types::window::{Button as CarrionButton, Label as CarrionLabel};
 use carrion_api::{core::window::UiApi, types::window::Response};
 use egui::{Label, Ui};
 
@@ -21,7 +21,7 @@ impl UiApi for UiApiImpl<'_> {
         let mut label =
             Label::new(text.to_string()).show_tooltip_when_elided(show_tooltip_when_elided);
         if let ROption::RSome(v) = sense {
-            label = label.sense(egui::Sense::from(v));
+            label = label.sense(egui::Sense::from_bits_retain(v.bits()));
         }
         if let ROption::RSome(v) = selectable {
             label = label.selectable(v);
@@ -36,5 +36,9 @@ impl UiApi for UiApiImpl<'_> {
         let resp = self.ui.add(label);
 
         Response::from(resp)
+    }
+
+    fn button(&mut self, _b: CarrionButton) -> Response {
+        todo!();
     }
 }

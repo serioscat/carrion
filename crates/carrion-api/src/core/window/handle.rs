@@ -38,7 +38,7 @@ pub trait WindowHandle: Sync + Send {
 }
 
 impl WindowHandleObj {
-    pub fn show<F: Fn(&mut UiHandle<'_>) + Send + Sync + 'static>(&self, f: F) {
+    pub fn show<F: Fn(&mut UiHandle) + Send + Sync + 'static>(&self, f: F) {
         self._add_render_fn(RenderFn_TO::from_value(FnHandler(f), TD_Opaque));
     }
 

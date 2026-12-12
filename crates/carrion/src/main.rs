@@ -86,10 +86,11 @@ fn main() -> anyhow::Result<()> {
     let toggle_id = toggle_hotkey.id();
 
     GlobalHotKeyEvent::set_event_handler(Some(move |e: GlobalHotKeyEvent| {
-        if e.id == toggle_id && e.state == HotKeyState::Released {
-            if let Err(err) = proxy.send_event(()) {
-                tracing::error!("send_event failed: {err}");
-            }
+        if e.id == toggle_id
+            && e.state == HotKeyState::Released
+            && let Err(err) = proxy.send_event(())
+        {
+            tracing::error!("send_event failed: {err}");
         }
     }));
 

@@ -1,28 +1,21 @@
 use abi_stable::{
-    export_root_module,
-    prefix_type::PrefixTypeTrait,
-    sabi_extern_fn,
+    export_root_module, sabi_extern_fn,
     std_types::{RResult, RStr, RString},
 };
 use carrion_api::{
-    Plugin, PluginInfo, PluginRef,
+    PluginBuilder, PluginRef,
     core::feature::FeatureApiObj,
     types::{math::vec2, window::Label},
 };
 
 #[export_root_module]
 fn instantiate() -> PluginRef {
-    Plugin {
-        info: PluginInfo {
-            id: RStr::from_str(env!("CARGO_PKG_NAME")),
-            description: RStr::from_str(env!("CARGO_PKG_DESCRIPTION")),
-            author: RStr::from_str(env!("CARGO_PKG_AUTHORS")),
-            version: RStr::from_str(env!("CARGO_PKG_VERSION")),
-        },
-        init,
-        priority: 12_345,
-    }
-    .leak_into_prefix()
+    PluginBuilder::new(env!("CARGO_PKG_NAME"))
+        .description(env!("CARGO_PKG_DESCRIPTION"))
+        .authors(env!("CARGO_PKG_AUTHORS"))
+        .version(env!("CARGO_PKG_VERSION"))
+        .init(init)
+        .build()
 }
 
 #[sabi_extern_fn]

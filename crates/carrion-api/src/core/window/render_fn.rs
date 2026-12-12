@@ -6,5 +6,5 @@ pub type RenderFnObj = RenderFn_TO<'static, RBox<()>>;
 
 #[sabi_trait]
 pub trait RenderFn: Send + Sync {
-    fn _render(&self, ui: &mut UiHandle<'_>);
+    fn _render(&self, ui: &mut UiHandle);
 }

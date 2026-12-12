@@ -8,6 +8,7 @@ use winit::window::Window;
 
 use crate::{core::window::WindowRef, types::KeyboardGrab};
 
+#[derive(Default)]
 pub struct OverlayData {
     pub visible: bool,
     pub pending_grab: bool,
@@ -23,20 +24,5 @@ impl OverlayData {
     pub fn set_visible(&mut self, window: &Window, visible: bool) {
         self.visible = visible;
         window.set_visible(visible);
-    }
-}
-
-impl Default for OverlayData {
-    fn default() -> Self {
-        Self {
-            visible: false,
-            pending_grab: false,
-            kb_grab: None,
-            features: HashMap::new(),
-            event_handlers: Vec::new(),
-            render_handlers: Vec::new(),
-            windows: HashMap::new(),
-            plugins: Vec::new(),
-        }
     }
 }

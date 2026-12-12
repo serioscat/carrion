@@ -41,32 +41,50 @@ pub fn __log(level: LogLevel, target: &str, args: std::fmt::Arguments<'_>) {
     let msg = args.to_string();
     match LOGGER.get() {
         Some(l) => {
-            let obj: &LoggerApiObj = &**l;
+            let obj: &LoggerApiObj = l;
             obj._log(level, target.into(), msg.as_str().into());
         }
         None => eprintln!("[{target}] {msg}"),
     }
 }
 
-#[doc(hidden)]
 #[macro_export]
-macro_rules! __log_impl {
-    ($level:ident, $($arg:tt)*) => {
+macro_rules! debug {
+    ($($arg:tt)*) => {
         $crate::core::logger::__log(
-            $crate::core::logger::LogLevel::$level,
-            env!("CARGO_PKG_NAME"),
+            $crate::core::logger::LogLevel::Debug,
+            $crate::__plugin_id(),
             format_args!($($arg)*),
         )
     };
 }
-
 #[macro_export]
-macro_rules! debug { ($($arg:tt)*) => { $crate::__log_impl!(Debug, $($arg)*) }; }
+macro_rules! info {
+    ($($arg:tt)*) => {
+        $crate::core::logger::__log(
+            $crate::core::logger::LogLevel::Info,
+            $crate::__plugin_id(),
+            format_args!($($arg)*),
+        )
+    };
+}
 #[macro_export]
-macro_rules! info  { ($($arg:tt)*) => { $crate::__log_impl!(Info,  $($arg)*) }; }
+macro_rules! warn {
+    ($($arg:tt)*) => {
+        $crate::core::logger::__log(
+            $crate::core::logger::LogLevel::Warn,
+            $crate::__plugin_id(),
+            format_args!($($arg)*),
+        )
+    };
+}
 #[macro_export]
-macro_rules! warn  { ($($arg:tt)*) => { $crate::__log_impl!(Warn,  $($arg)*) }; }
-#[macro_export]
-macro_rules! error { ($($arg:tt)*) => { $crate::__log_impl!(Error, $($arg)*) }; }
-#[macro_export]
-macro_rules! trace { ($($arg:tt)*) => { $crate::__log_impl!(Trace, $($arg)*) }; }
+macro_rules! error {
+    ($($arg:tt)*) => {
+        $crate::core::logger::__log(
+            $crate::core::logger::LogLevel::Error,
+            $crate::__plugin_id(),
+            format_args!($($arg)*),
+        )
+    };
+}

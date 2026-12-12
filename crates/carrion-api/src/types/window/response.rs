@@ -6,7 +6,7 @@ use crate::types::{
 };
 
 #[repr(C)]
-#[derive(abi_stable::StableAbi, Clone, Debug, PartialEq)]
+#[derive(abi_stable::StableAbi)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Response {
     pub layer_id: LayerId,
@@ -84,30 +84,17 @@ impl Response {
 }
 
 #[cfg(feature = "egui")]
-impl From<egui::response::Flags> for Flags {
-    fn from(value: egui::response::Flags) -> Self {
-        convert_bitflags!(value, egui::response::Flags => Flags {
-            ENABLED, CONTAINS_POINTER, HOVERED,
-            HIGHLIGHTED, CLICKED, FAKE_PRIMARY_CLICKED,
-            LONG_TOUCHED, DRAG_STARTED, DRAGGED,
-            DRAG_STOPPED, IS_POINTER_BUTTON_DOWN_ON,
-            CHANGED, CLOSE, VISIBLE
-        })
-    }
-}
-
-#[cfg(feature = "egui")]
 impl From<egui::Response> for Response {
     fn from(value: egui::Response) -> Self {
         Response {
-            id: NonZeroU64::new(value.id.value()).unwrap(),
+            id: NonZeroU64::new(value.id.value()).unwrap_or(NonZeroU64::MIN),
             layer_id: LayerId::from(value.layer_id),
             rect: Rect::from(value.rect),
             interact_rect: Rect::from(value.interact_rect),
-            sense: Sense::from(value.sense),
+            sense: Sense::from_bits_retain(value.sense.bits()),
             interact_pointer_pos_or_nan: Pos2::from(value.interact_pointer_pos_or_nan),
             intrinsic_size_or_nan: crate::types::math::Vec2::from(value.intrinsic_size_or_nan),
-            flags: Flags::from(value.flags),
+            flags: Flags::from_bits_retain(value.flags.bits()),
         }
     }
 }

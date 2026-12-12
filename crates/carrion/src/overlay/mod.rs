@@ -153,6 +153,10 @@ impl ApplicationHandler for Overlay {
                         event_loop.exit();
                     }
 
+                    ctx.label("tooltip").on_hover_ui(|tui| {
+                        let _ = tui.button("ff21ff2ff");
+                    });
+
                     for window in windows.iter() {
                         let (_plugin_id, windows) = window;
 
@@ -165,7 +169,7 @@ impl ApplicationHandler for Overlay {
                                 .default_pos([data.position.x, data.position.y])
                                 .default_size(data.size)
                                 .open(&mut data.open)
-                                .show(&ctx, |ui| {
+                                .show(ctx, |ui| {
                                     let mut api = UiApiImpl { ui };
                                     let mut handle = UiApi_TO::from_ptr(&mut api, TD_Opaque);
 
@@ -190,30 +194,32 @@ impl ApplicationHandler for Overlay {
                 );
             }
             WindowEvent::ModifiersChanged(m) => self.mods = m.state(),
-            WindowEvent::KeyboardInput { event: ref key, .. } => {
-                if key.state == ElementState::Pressed && !key.repeat {
-                    let PhysicalKey::Code(code) = key.physical_key else {
+            WindowEvent::KeyboardInput { event: ref key, .. }
+                if key.state == ElementState::Pressed && !key.repeat =>
+            {
+                let PhysicalKey::Code(code) = key.physical_key else {
+                    return;
+                };
+                let is_visible = OVERLAY_DATA.lock().visible;
+
+                if (code == KeyCode::KeyG && self.mods.super_key())
+                    || (code == KeyCode::Escape && is_visible)
+                {
+                    let visible = !is_visible;
+
+                    let mut data = OVERLAY_DATA.lock();
+                    data.set_visible(window, visible);
+                    let _ = window.set_cursor_hittest(visible);
+
+                    let Some(kb_grab) = data.kb_grab.clone() else {
                         return;
                     };
-                    let is_visible = OVERLAY_DATA.lock().visible;
+                    drop(data);
 
-                    if (code == KeyCode::KeyG && self.mods.super_key())
-                        || (code == KeyCode::Escape && is_visible)
-                    {
-                        let visible = !is_visible;
-
-                        let mut data = OVERLAY_DATA.lock();
-                        data.set_visible(window, visible);
-                        let _ = window.set_cursor_hittest(visible);
-
-                        let Some(kb_grab) = data.kb_grab.clone() else { return };
-                        drop(data);
-
-                        if visible {
-                            kb_grab.acquire();
-                        } else {
-                            kb_grab.release();
-                        }
+                    if visible {
+                        kb_grab.acquire();
+                    } else {
+                        kb_grab.release();
                     }
                 }
             }
@@ -230,7 +236,9 @@ impl ApplicationHandler for Overlay {
         data.set_visible(w, v);
         let _ = w.set_cursor_hittest(v);
 
-        let Some(kb_grab) = data.kb_grab.clone() else { return };
+        let Some(kb_grab) = data.kb_grab.clone() else {
+            return;
+        };
         drop(data);
         if v {
             kb_grab.acquire();

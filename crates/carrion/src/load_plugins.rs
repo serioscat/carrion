@@ -50,22 +50,17 @@ pub fn load() -> anyhow::Result<()> {
             }
         };
 
-        let info = plugin.info();
+        let id = plugin.id();
 
-        if OVERLAY_DATA
-            .lock()
-            .plugins
-            .iter()
-            .any(|p| p.info().id == info.id)
-        {
-            tracing::warn!(plugin_id = %info.id, path = %plugin_path.display(), "Plugin is already registered");
+        if OVERLAY_DATA.lock().plugins.iter().any(|p| p.id() == id) {
+            tracing::warn!(plugin_id = %id, path = %plugin_path.display(), "Plugin is already registered");
             continue;
         }
 
         plugins.push(plugin);
     }
 
-    plugins.sort_by_key(|p| std::cmp::Reverse(p.priority()));
+    // plugins.sort_by_key(|p| std::cmp::Reverse(p.priority()));
 
     let f: feature::FeatureApiObj = feature::FeatureApi_TO::from_value(FeatureApiImpl, TD_Opaque);
     let l: logger::LoggerApiObj = logger::LoggerApi_TO::from_value(LoggerApiImpl, TD_Opaque);
@@ -90,17 +85,17 @@ pub fn load() -> anyhow::Result<()> {
     );
 
     for plugin in plugins {
-        let info = plugin.info();
+        let id = plugin.id();
 
-        if let RResult::RErr(e) = plugin.init()(&f) {
-            error!(plugin_id = %info.id, error = %e, "Failed to init plugin");
+        if let RResult::RErr(e) = plugin.init_fn()(&f) {
+            error!(plugin_id = %id, error = %e, "Failed to init plugin");
 
             if config.exit_on_error {
-                anyhow::bail!("Failed to init plugin {}: {e}", info.id);
+                anyhow::bail!("Failed to init plugin {}: {e}", id);
             }
         }
 
-        tracing::debug!(id = %info.id, version = %info.version, "Loaded");
+        tracing::debug!(id = %id, version = %plugin.version(), "Loaded");
         OVERLAY_DATA.lock().plugins.push(plugin);
     }
 
